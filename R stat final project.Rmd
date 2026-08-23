@@ -1,0 +1,445 @@
+---
+title: "Long-lasting insecticidal net use and asymptomatic malaria parasitaemia among household members of laboratory-confirmed malaria patients attending selected health facilities in Abuja, Nigeria, 2016"
+subtitle: "Research statistics with R - Final project"
+author: "Wilfried Irambona"
+output:
+  prettydoc::html_pretty:
+    theme: architect
+date: "`r Sys.Date()`"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+
+```
+
+# **Introduction**
+
+Malaria remains a major public health problem in Nigeria. Nigeria is among the countries with the highest malaria burden worldwide, highlighting the continued importance of understanding factors associated with malaria infection and transmission (WHO,2025). Although malaria commonly presents with symptoms such as fever and other clinical signs, individuals living in endemic areas may have malaria parasites without apparent symptoms. These asymptomatic infections are epidemiologically important because they can remain undetected and can contribute to continued transmission.
+
+Within households, family members may share similar environmental and behavioural exposures that influence their risk of malaria infection. These exposures include housing characteristics, proximity to vegetation or potential mosquito breeding sites, use of long-lasting insecticidal nets (LLINs), and contact with a household member diagnosed with malaria. Understanding how these factors are associated with asymptomatic malaria parasitaemia is therefore important for identifying groups that may remain infected despite the absence of clinical symptoms.
+
+This analysis uses data from household members of laboratory-confirmed malaria patients in Abuja, Nigeria, collected in 2016 (Onyiah et al.,2018). It examines whether selected demographic, socioeconomic, housing, environmental, and behavioural factors are independently associated with malaria parasitaemia after adjustment for potential confounding factors.
+
+Our research question is:*Which demographic, socioeconomic, housing, environmental, and behavioural factors are independently associated with asymptomatic malaria parasitaemia among household members of laboratory-confirmed malaria patients in Abuja, Nigeria (2016)?* We hypothesise that several of these factors, such as age group, house type, education, environmental exposures (bushes near the home, uncovered water receptacles), contact with the index case, and LLIN use, will remain independently associated with parasitaemia after mutual adjustment. This analysisis aims to identify which of those factors are independently associated with asymptomatic malaria parasitaemia in this population, using univariable and multivariable logistic regression.
+
+# Methodology
+
+In this analysis, we used data from a cross-sectional household survey conducted between March and August 2016 in Abuja, Nigeria. The original study was conducted among household members of laboratory-confirmed malaria cases attending selected health facilities. Participants were recruited from 12 health facilities across three area councils in the Federal Capital Territory: Abuja Municipal, Kuje, and Kwali.
+
+The original study recruited 602 household members from 107 households linked to 107 laboratory-confirmed malaria cases. The analysis was based on the variables available in the analytical dataset. The primary outcome was malaria parasitaemia. It was coded as a binary variable with two categories (No and Yes). For the regression analyses, the outcome represented whether the participant had malaria parasitaemia. Eight variables were included in the analysis as predictors of the outcome. 
+
+These were selected to represent demographic, socioeconomic, housing, environmental, and behavioural characteristics potentially relevant to malaria parasitaemia. Age was categorised into six groups: under 5, 5 to 9, 10 to 19, 20 to 24, 25 to 34, and 35 years and above. Sex was categorised as female or male, and education was categorised as none, primary, secondary, or tertiary. Housing and environmental characteristics included house type, presence of bushes near the house, and presence of uncovered water receptacles. House type was categorised as flat, duplex, bungalow, or hut. The presence of bushes and uncovered water receptacles was coded as either absent or present. Behavioural and household exposure variables included use of an LLIN during the previous night and sharing a room with the index malaria case. Both variables were binary coded (No/Yes).
+
+The reference categories were defined before fitting the regression models. For age group, the reference category was under 5 years; for sex, female; for education, no education; for house type, flat; and for the binary exposure variables, the reference category was absent or no.
+
+## Data preparation and cleaning
+
+The analytical dataset was restricted to the variables required for the present research question. Variables were renamed where necessary and converted to categorical factors before analysis. The analysis included 602 participants with no missing observations in the variables included in the final analysis. This dataset was retained for the descriptive analyses, univariable models, and multivariable model.
+
+## Descriptive analysis
+
+Descriptive statistics were used to summarise the distribution of the outcome and predictor variables. Our variables, mainly categorical,  were presented using frequencies and percentages. A single summary table, grouped by outcome, socio-demographic, and environmental characteristics was produced.
+
+Two figures were also used to describe the data. The first showed the distribution of participants by house type. The second compared the proportion of participants with and without malaria parasitaemia according to LLIN use during the previous night.
+
+## Univariable models
+
+Univariable logistic regression models were fitted separately for each predictor, with malaria parasitaemia as the binary outcome. Logistic regression was selected because the outcome variable had two categories.
+
+For each predictor, odds ratios (ORs), 95% confidence intervals (CIs), and p-values were estimated. For categorical variables with more than two categories, each category was compared with the prespecified reference category.
+
+The univariable analyses were used to describe the crude associations between each predictor and malaria parasitaemia. They were not interpreted as evidence of independent associations because each model considered one predictor at a time.
+
+## Multivariable model
+
+A multivariable logistic regression model was fitted to estimate the association between each predictor and malaria parasitaemia after mutual adjustment for the other predictors included in the model.
+
+Based on our research question and hypothesis, the final model included age group, sex, education, bushes near the home, LLIN use during the previous night, house type, sharing a room with the index case, and uncovered water receptacles. Adjusted odds ratios (aORs), 95% confidence intervals, and p-values were reported for the multivariable model. An odds ratio greater than 1 indicated higher odds of malaria parasitaemia relative to the reference category, whereas an odds ratio below 1 indicated lower odds. Statistical significance was assessed using p-values alongside confidence intervals. 
+
+## Model diagnostics
+
+Model diagnostics were performed for the final multivariable logistic regression model using performance::check_model(). We assessed multicollinearity, influential observations using Cook's distance, and calibration and residual patterns using binned residual diagnostics and plots of observed versus predicted values.
+
+The Akaike Information Criterion (AIC) was also reported for the final model. As our predictors were specified at the beginning and no competing models were fitted in this analysis, the AIC was reported as a descriptive measure rather than being used to select the better model fit. 
+
+All analyses were conducted in R using packages including tidyverse, gtsummary, broom, janitor, inspectdf, and performance. The univariable and multivariable logistic regression models were fitted using the glm() function and summarised as odds ratios using gtsummary (tbl_uvregression, tbl_regression, and tbl_merge). Model diagnostics were performed using the performance package.
+
+```{r load-packages}
+#load packages
+if(!require(pacman)) install.packages("pacman")
+pacman::p_load (tidyverse, janitor, here, readr, broom, equatiomatic, knitr, gt, gtsummary)
+pacman::p_load_gh("the-graph-courses/inspectdf")
+
+```
+
+# Results and interpretation
+
+This analysis uses data of 602 household members from 107 households linked to 107 laboratory-confirmed malaria cases in Abuja, Nigeria, collected in 2016 (Onyiah et al.,2018). The analyis asses whether selected demographic, socioeconomic, housing, environmental, and behavioural factors are independently associated with malaria parasitaemia after adjustment for potential confounding factors.
+
+```{r import data}
+#import data
+
+nigeria_malaria_households <- read_csv(here("data/nigeria_malaria_households.csv"))
+
+#head(nigeria_malaria_households)
+#sum(is.na(nigeria_malaria_households))
+#colSums(is.na(nigeria_malaria_households))
+
+```
+
+```{r inspect variables}
+#inspect variables
+
+#glimpse(nigeria_malaria_households)
+
+#inspect_types(nigeria_malaria_households) %>% show_plot()
+
+```
+
+```{r select and rename}
+#select and rename the variables included in our model
+
+nigeria_malaria <- nigeria_malaria_households %>%
+  rename(bushes= bushes_near_home,
+         llin_night=used_llin_previous_night,
+         index_case=same_room_as_index_case, 
+         water_receptacles=uncovered_water_receptacles) %>% 
+  select(age_group, sex,education,bushes, llin_night,house_type,index_case, water_receptacles,malaria_parasitaemia)
+
+nigeria_malaria
+
+```
+
+```{r Design our dataset for analysis}
+#Design our dataset for analysis after converting variables to factors 
+
+nigeria_malaria_final <- nigeria_malaria %>% 
+  mutate(
+    age_group = factor(
+      age_group,
+      levels = c(
+        "under_5",
+        "5_to_9",
+        "10_to_19",
+        "20_to_24",
+        "25_to_34",
+        "35_plus"
+      )
+    ),
+    sex = factor(sex, levels = c("female", "male")),
+    education = factor(education, levels = c(
+      "none", "primary", "secondary", "tertiary"
+    )),
+    bushes = factor(bushes, levels = c (0, 1), labels = c("Absent", "Present")),
+    llin_night = factor(llin_night, levels = c (0, 1), labels= c("No", "Yes")),
+    house_type = factor(house_type, levels = c("flat", "duplex", "bungalow", "hut")),
+    index_case = factor(index_case, levels = c (0, 1), labels=c("Absent", "Present")),
+    water_receptacles = factor(water_receptacles, levels = c (0, 1), labels=c("Absent", "Present")),
+    malaria_parasitaemia = factor(malaria_parasitaemia, levels = c (0, 1), labels = c("No", "Yes"))
+  )
+
+
+#glimpse(nigeria_malaria_final)
+
+```
+
+Overall, among 602 participants, 23%were aged between 10 and 19 years ( 136), while children under five represented only 15 % (91). By sex, 55% were females (331). Thirty per cent of the population had a secondary education level. In all participants, 82%(495) had not slept under an LLIN the previous night. Sixty-five per cent (392)of the houses were built near bushes, and 13%(76 ) had uncovered receptacles nearby. Seventy-eight per cent of the houses were flats (470), while bungalows represented only 4.2% (25) of the total houses. Of the 602 participants, 421 (70%) had malaria parasitaemia.
+
+```{r tables code}
+#Table summarising the variables
+
+Table_outcome <- nigeria_malaria_final %>%
+  select(malaria_parasitaemia) %>% 
+  tbl_summary()
+
+Table1_socio_demographic <- nigeria_malaria_final %>%
+  select(age_group, sex, education) %>% 
+  tbl_summary()
+
+#Adding correct labels so that readers can understand the varibales in the table2 
+
+Table2_environment <- nigeria_malaria_final %>%
+  select(bushes, llin_night, house_type, index_case, water_receptacles) %>%
+  tbl_summary(
+    type  = list(all_dichotomous() ~ "categorical"),
+    label = list(
+      bushes            ~ "Bushes near home",
+      llin_night        ~ "Used LLIN the previous night",
+      index_case        ~ "Shared room with index case",
+      water_receptacles ~ "Uncovered water receptacles"
+    )
+  )
+
+
+```
+
+```{r print tables }
+Table_all <- tbl_stack(
+  tbls = list(Table_outcome, Table1_socio_demographic, Table2_environment),
+  group_header = c("Outcome",
+                   "Socio-demographic characteristics",
+                   "Environmental & household characteristics")
+)
+
+Table_all
+
+
+```
+
+Below, the first bar chart shows the distribution of house types: flats were by far the most represented, while bungalows were the least common. The bar chart compares the proportion of participants with and without parasitaemia according to LLIN use the previous night; the proportion with parasitaemia was almost similar in both groups.
+
+```{r bar charts}
+#descritive analysis 
+
+cat_plot <- inspect_cat(nigeria_malaria_final) %>% show_plot()
+
+
+# bar_chart 1 = discribution of the type of the house 
+
+bar_chart_1 <- ggplot(nigeria_malaria_final, aes( x= fct_infreq(house_type), fill= house_type))+
+  geom_bar()+
+  labs(title = "Type of house of the participants",
+       x = "House type",
+       y = "Frequency") +
+  theme_minimal()
+
+
+# bar chart2 = Prevalence of Malaria parasitaemia based on the LLIN used last night  
+
+# 1. compute the proportion of each outcome within each LLIN used last night group
+llin_malaria_props <- nigeria_malaria_final %>%
+  count(llin_night, malaria_parasitaemia) %>%  
+  group_by(llin_night) %>%                       
+  mutate(prop = n / sum(n)) %>%                  
+  ungroup()
+
+# 2. plot the pre-computed proportions and add % labels
+bar_chart_2 <- ggplot(llin_malaria_props,
+                      aes(x = llin_night, y = prop, fill = malaria_parasitaemia)) +
+  geom_col() +                                   
+  geom_text(aes(label = scales::percent(prop, accuracy = 1)),
+            position = position_stack(vjust = 0.5)) +  
+  labs(title = "Malaria parasitaemia and use of bed net",
+       x = "Used LLIN last night",
+       y = "Proportion",
+       fill = "Malaria parasitaemia") +
+  theme_minimal()
+
+
+bar_chart_1
+bar_chart_2
+
+```
+
+### **Univariate models**
+
+#### **Univariate model with sleeping in LLIN last night as predictor**
+
+```{r model_llni_parasit}
+
+model_llni_parasit <- glm(malaria_parasitaemia~llin_night, family= binomial, data = nigeria_malaria_final)
+
+model_llni_parasit_results <- tidy(model_llni_parasit, exponentiate = TRUE, conf.int = TRUE)
+model_llni_parasit_results
+
+```
+
+Participants who slept under an LLIN the previous night had 14% lower odds of malaria parasitaemia compared with those who did not (OR = 0.86, 95% CI: 0.55-1.36, p = 0.51). However, the association was not statistically significant, as the 95% CI included 1 and p \> 0.05.
+
+#### **Univariate model with age_group as predictor**
+
+```{r model_age_parasit}
+ 
+model_age_parasit <- glm(malaria_parasitaemia~ age_group, family = binomial, data= nigeria_malaria_final)
+model_age_parasit_results <- tidy(model_age_parasit, exponentiate = TRUE, conf.int = TRUE)
+model_age_parasit_results
+
+
+```
+
+Compared with participants aged under five , participants aged 5 to 9 had 1.47 times the odds of malaria parasitaemia (95%CI = 0.758-2.848, p=0.26), participants aged 10 to 19 had 0.7 times the odds of malaria parasitaemia (95%CI = 0.386-1.251, p=0.23), participants aged 20 to 24 had 0.84 times the odds of malaria parasitaemia (95%CI = 0.391-1.818, p=0.65), participants aged 25 to 34 had 0.78 times the odds of malaria parasitaemia (95%CI = 0.417-1.432, p=0.42) while participants aged 35 and above had 0.58 times the odds of malaria parasitaemia (95%CI = 0.31-1.063, p=0.08).
+
+#### Univariate model with sex as predictor
+
+```{r model_sex_parasitaemia}
+model_sex_parasitaemia <- glm(malaria_parasitaemia~sex, family = binomial, data=nigeria_malaria_final)
+model_sex_parasitaemia_results <- tidy(model_sex_parasitaemia, exponentiate=TRUE, conf.int= TRUE)
+model_sex_parasitaemia_results
+
+```
+
+Male participants had 45% higher odds of malaria parasitaemia compared with female participants (OR = 1.45, 95% CI: 1.018–2.071, p = 0.04). The association was statistically significant, as the 95% CI doesn't include 1 and p \< 0.05.
+
+#### Univariate model with education as predictor
+
+```{r model_education_parasit}
+model_education_parasit <- glm(malaria_parasitaemia~education, family= binomial, data = nigeria_malaria_final)
+model_education_parasit_results <- tidy(model_education_parasit, exponentiate = TRUE, conf.int=TRUE)
+model_education_parasit_results
+
+```
+
+Compared to participants without any level of education, participants with primary level of education had 0.58 times the odds of malaria parasitaemia (95%CI = 0.328-1.006, P =0.06), participants with secondary level of education had 0.44 times the odds of malaria parasitaemia (95%CI = 0.253-0.747, P = 0.003) while participants with tertiary level of education had 0.41 times the odds of malaria parasitaemia (95%CI = 0.227-0.713, P =0.002). The figures suggest a decrease in the magnitute of the odds as the level of education increase, with a statistical significance at the secondary and tertiary education.
+
+#### Univariate model with house_type as predictor
+
+```{r model_house_type_parasit}
+
+model_house_type_parasit <- glm(malaria_parasitaemia~house_type, family= binomial, data = nigeria_malaria_final)
+model_house_type_parasit_results <- tidy(model_house_type_parasit, exponentiate = TRUE, conf.int = TRUE  )
+model_house_type_parasit_results
+
+```
+
+Compared to participants whose house was flat, participants whose house was duplex had 0.76 times the odds of malaria parasitaemia (95%CI= 0.356-1.680, p=0.47), participants whose house was bungalow had 3.2 times the odds of malaria parasitaemia (95%CI= 1.089-13.7, p=0.06), while participants whose house was hut had 0.90 times the odds of malaria parasitaemia (95%CI= 0.580-1.650, p=0.8).
+
+#### **Univariate model with index_case as predictor**
+
+```{r model_index_parasit}
+model_index_parasit <- glm(malaria_parasitaemia~index_case, family= binomial, data = nigeria_malaria_final)
+model_index_parasit_results <- tidy(model_index_parasit,exponentiate= TRUE, conf.int=TRUE )
+model_index_parasit_results
+
+```
+
+Participants who shared room with an index case had 22% lower odds of malaria parasitaemia compared to those who didn't share room with index case (OR = 0.78, 95%CI = 0.546-1.103, p =0.16). The association was not statistically significant as the 95%CI included 1 and p \>0.05.
+
+#### **Univariate model with bushes as predictor**
+
+```{r model_bushes_parasit}
+model_bushes_parasit <- glm(malaria_parasitaemia~bushes, family= binomial, data = nigeria_malaria_final)
+model_bushes_parasit_results <- tidy(model_bushes_parasit,exponentiate= TRUE, conf.int=TRUE )
+model_bushes_parasit_results
+
+```
+
+Participants who lived near bushes had 129% higher odds of malaria parasitaemia compared to those who didn't live near bushes (OR = 2.29, 95%CI = 1.548-3.443, p \<0.05). The association was statistically significant as the 95%CI didn't include 1 and p \< 0.05.
+
+#### Univariate model with uncovered water_receptacles near the house as predictor
+
+```{r model_water_parasit}
+
+model_water_parasit <- glm(malaria_parasitaemia~water_receptacles, family= binomial, data = nigeria_malaria_final)
+model_water_parasit_results <- tidy(model_water_parasit, exponentiate = TRUE, conf.int = TRUE)
+model_water_parasit_results
+
+```
+
+Participants whose houses were near uncovered water_receptacles had 8% lower odds of malaria parasitaemia compared to those whose houses were not near uncovered water_receptacles (OR = 0.92, 95%CI = 0.555-1.570, p =0.76). The association was not statistically significant as the 95%CI included 1 and p \>0.05.
+
+### Multivariate model
+
+```{r multivariate model}
+#multicovariate 
+
+multiv_parasit <- glm(malaria_parasitaemia ~ age_group+sex+education+bushes+llin_night+house_type+index_case+water_receptacles , family = binomial, data = nigeria_malaria_final)
+multiv_parasit_results <- tidy(multiv_parasit, exponentiate = TRUE, conf.int= TRUE )
+
+multiv_parasit_results
+
+AIC(multiv_parasit)
+```
+
+Age group
+
+After adjusting for sex, education, bushes, LLIN use, house type, index case and water receptacles, participants aged 5 to 9 had 2.17 times the odds of malaria parasitaemia (95% CI = 1.02- 4.65, p= 0.045) compared with children under 5.
+
+Type of the house
+
+After adjusting for sex, education, age, bushes, LLIN use, index case and water receptacles, participants whose houses were bungalows had 4.22 times the odds of malaria parasitaemia (95% CI = 1.35- 18.7, p= 0.027) compared with participants living in flats.
+
+Water receptacle
+
+After adjusting for sex, education, age, bushes, LLIN use, index case and house type, participants whose houses were near uncovered water receptacles had 0.54 times the odds of malaria parasitaemia (95% CI =0.30-1.00, p=0.048) compared with participants whose houses were not close to uncovered water receptacles.
+
+The model's AIC was 720.09. AIC is a relative measure used to compare competing models fitted to the same data. In our case, as the predictor set here was specified early and no alternative model was fitted. Therefore, the AIC is reported for completeness rather than as evidence of model fit.
+
+```{r equation}
+#extract_eq(multiv_parasit, use_coefs = TRUE, wrap = TRUE, terms_per_line = 3) %>%
+  #preview_eq()
+
+```
+
+Below is a comparison table between the univariable and multivariable results
+
+```{r comparison table}
+#Tablle 2. Comparison of univariate and multivariate model 
+
+my_labels <- list(
+  age_group         ~ "Age group (years)",
+  sex               ~ "Sex",
+  education         ~ "Education level",
+  bushes            ~ "Bushes near home",
+  llin_night        ~ "Used LLIN the previous night",
+  house_type        ~ "Type of house",
+  index_case        ~ "Shared room with index case",
+  water_receptacles ~ "Uncovered water receptacles"
+)
+
+tbl_uv <- nigeria_malaria_final %>% 
+  select(malaria_parasitaemia, age_group, sex, education, bushes,
+                llin_night, house_type, index_case, water_receptacles) %>% 
+  tbl_uvregression(
+    y            = malaria_parasitaemia,
+    method       = glm,
+    method.args  = list(family = binomial),
+    exponentiate = TRUE,
+    label        = my_labels
+  )
+
+tbl_mv <- tbl_regression(multiv_parasit, exponentiate = TRUE, label = my_labels)
+
+table2 <- tbl_merge(
+  tbls        = list(tbl_uv, tbl_mv),
+  tab_spanner = c("**Univariable**", "**Multivariable**")
+)
+table2
+
+
+```
+
+After adjustment, bushes remained almost unchanged and statistically significant (OR 2.29 to 2.27, p \< 0.001), and all three education levels were statistically significant, with primary education moving from borderline in the crude analysis (p = 0.056) to statistically significant after adjustment (p = 0.025).
+
+The sex OR remained essentially unchanged after adjustment (1.45 crude to 1.45 adjusted), but its p-value crossed the 0.05 threshold (0.041 to 0.054) and therefore was no longer statistically significant. The OR for the 5-to-9 age group became stronger (1.47 to 2.17) and reached significance; however, its 95% CI was close to 1 (1.02-4.65). For house type, only the bungalow level was statistically significant (OR 4.22, p = 0.027, 95% CI 1.35-18.74). Use of an LLIN the previous night and the presence of an index case both remained non-significant. A notable change was observed with water receptacles, whose estimate shifted from 0.92 to 0.54 (95% CI: 0.30-1.00, p = 0.048). However, this adjusted association should be interpreted with caution, as it is borderline. The upper limit of the CI reaches 1.00, and the p-value lies only just below 0.05. This may be related to potential confounding by bushes. Indeed, water receptacles were about near four times more common in households with bushes (24% versus 6%), and bushes were strongly associated with higher odds of parasitaemia. This shared risk may have masked the association.
+
+### Model diagnostics
+
+```{r check model, fig.width = 15, fig.height = 14}
+#Check model 
+
+
+library(performance)
+
+check_model (multiv_parasit)
+
+#nigeria_malaria_final %>% tabyl(house_type, malaria_parasitaemia)
+
+
+```
+
+The model-predicted intervals all include the observed data points. The model presents low collinearity (\<5) with no influential observations (all points fall inside the Cook's distance contours). However, in the binned residuals, the diagnostic shows a deviation at the highest predicted probabilities of malaria parasitaemia, where some of the points are not within the bin error bounds. This means that the households rated at highest-risk are under-predicted by the model.
+
+# **Discussion and limitations**
+
+This study analysed the association between key demographic, socio-economic and environmental factors and asymptomatic parasitaemia among 602 members of household contacts, and 70% of them had a positive parasitaemia. Education was associated with parasitaemia before and after adjustment. The point estimate suggests a potential protective association, where participants with tertiary education had lower odds of malaria parasitaemia before and after adjustment (OR = 0.41, 95%CI: 0.23-0.71, p=0.002; aOR = 0.39, 95%CI= 0.17-0.85, p=0.020). The presence of bushes near households was positively associated with malaria parasitaemia, with an OR remaining almost unchanged after adjustment and statistically significant (OR=2.29, 95%CI=1.55-3.44, p\<0.001; aOR= 2.27, 95% CI=1.47-3.55, P\<0.001).
+
+After adjustment, OR in participants whose households were near uncovered water receptacles shifted from 0.92 to 0.54 (95% CI: 0.30-1.00, p = 0.048), appearing protective. This result should be interpreted with caution, as it is borderline, with the upper confidence limit reaching 1.00 and the p-value lying just below 0.05. The crude association may have been masked (negatively confounded) by bushes: uncovered water receptacles were more common in households near bushes, and bushes were themselves positively associated with parasitaemia. Furthermore, this protective direction is biologically implausible. Uncovered water receptacles are potential mosquito breeding sites and would be expected to increase the odds of parasitaemia (OR\> 1). This direction reinforces that this borderline estimate is more likely to reflect residual confounding or chance than a true protective effect. For house type, participants living in bungalows had higher adjusted odds of parasitaemia than those in flats (aOR 4.22, 95% CI 1.35-18.74, p = 0.027). However, this estimate is imprecise because of the small number of participants in this category.
+
+These environmental associations are consistent with the literature. For instance, in Cameroon, the presence of bushes around a household was independently associated with malaria parasitaemia among pregnant women (aOR 2.40, 95% CI 1.07- 5.41)(Ebai et al., 2025). The type of household has also been associated with parasite prevalence in several studies, including a randomised clinical trial in Uganda (Rek et al., 2018).
+
+This analysis presents several limitations. First, the cross-sectional study design doesn’t allow us to conclude causality; the findings are therefore suggestive rather than conclusive. Second, the small number in some of the predictors, such as type of house, with the bungalow having 3 non-events vs 22 and a wide 95% CI, introduced imprecision in the model, although the diagnostics of the model didn’t show any influential points (Cooks’D \<0.5). Third, at the binned residuals, the model under-predicted the households at the highest-risk. A strength of this analysis is the absence of missing data: no participant was excluded, so all 602 were retained throughout the analysis.
+
+# Conclusion
+
+Different sociodemographic and environmental factors are associated with asymptomatic malaria parasitaemia in this population. Based on some of the findings, the current study can help to design preventive interventions. However, for cost-effective interventions, findings from robust study designs such as randomised trials are indispensable.
+
+# References
+
+Ebai, C. B., Ngoufo, F. N., Teh, R. N., Kodjo, J. T. S., Muyang, E. J., & Kimbi, H. K. (2025). Epidemiology of malaria in pregnant women attending antenatal consultation in Dschang, West Cameroon. Journal of Public Health in Africa, 16(1), 1437. <https://doi.org/10.4102/jphia.v16i1.1437>
+
+Onyiah, A. P., Ajayi, I. O., Dada-Adegbola, H. O., Adedokun, B. O., Balogun, M. S., Nguku, P. M., & Ajumobi, O. O. (2018). Long-lasting insecticidal net use and asymptomatic malaria parasitaemia among household members of laboratory-confirmed malaria patients attending selected health facilities in Abuja, Nigeria, 2016: A cross-sectional survey. PLOS ONE, 13(9), e0203686. <https://doi.org/10.1371/journal.pone.0203686>
+
+Rek, J. C., Alegana, V., Arinaitwe, E., Cameron, E., Kamya, M. R., Katureebe, A., Lindsay, S. W., Kilama, M., Staedke, S. G., Todd, J., Dorsey, G., & Tusting, L. S. (2018). Rapid improvements to rural Ugandan housing and their association with malaria from intense to reduced transmission: A cohort study. The Lancet Planetary Health, 2(2), e83–e94. [https://doi.org/10.1016/S2542-5196(18)30010-X](https://doi.org/10.1016/S2542-5196(18)30010-X){.uri}
+
+World Health Organization. World malaria report 2025. <https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025> 
